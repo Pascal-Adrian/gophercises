@@ -23,6 +23,8 @@ type Story struct {
 	StoryLine StoryLine
 }
 
+var ErrArcNotFound = errors.New("no such arc found")
+
 func CreateFromJSON(path string) (*Story, error) {
 	file, err := os.ReadFile(path)
 
@@ -47,7 +49,7 @@ func (s *Story) GetArc(arc string) (Arc, error) {
 	a, ok := s.StoryLine[arc]
 
 	if !ok {
-		return Arc{}, errors.New("no such arc found")
+		return Arc{}, ErrArcNotFound
 	}
 
 	return a, nil
