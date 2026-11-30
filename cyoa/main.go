@@ -2,12 +2,13 @@ package main
 
 import (
 	"embed"
+	"flag"
 	"fmt"
 	"html/template"
 	"net/http"
 	"os"
-	"strings"
 
+	"github.com/Pascal-Adrian/gophercises/cyoa/internal/runner"
 	"github.com/Pascal-Adrian/gophercises/cyoa/internal/story"
 )
 
@@ -17,17 +18,15 @@ var files embed.FS
 var tmpl = template.Must(template.ParseFS(
 	files,
 	"internal/templates/index.gohtml",
-	"internal/templates/not-found.gohtml",
+	"internal/templates/error.gohtml",
 ))
 
-func handleExecuteError(err error) {
-	if err != nil {
-		fmt.Println(err)
-	}
-}
-
 func main() {
-	stry, err := story.CreateFromJSON("gopher.json")
+	pathname := flag.String("filepath", "gopher.json", "filepath to the JSON file with the story")
+
+	flag.Parse()
+
+	s, err := story.CreateFromJSON(*pathname)
 
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -36,26 +35,9 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		arc := strings.TrimPrefix(r.URL.Path, "/")
+	wr := runner.HTTPRunner{Story: s, Template: tmpl}
 
-		if arc == "" {
-			arc = "intro"
-		}
-
-		arcObj, err := stry.GetArc(arc)
-
-		if err != nil {
-			fmt.Println(err)
-			w.WriteHeader(http.StatusNotFound)
-			err = tmpl.ExecuteTemplate(w, "not-found.gohtml", nil)
-			handleExecuteError(err)
-			return
-		}
-
-		err = tmpl.ExecuteTemplate(w, "index.gohtml", arcObj)
-		handleExecuteError(err)
-	})
+	mux.Handle("/", wr)
 
 	fmt.Println("Starting the server on :8080")
 	err = http.ListenAndServe(":8080", mux)
