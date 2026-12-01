@@ -50,7 +50,7 @@ func (rn HTTPRunner) renderError(w http.ResponseWriter, message string, status i
 func (rn HTTPRunner) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path := r.URL.Path
 	fmt.Printf("%s %q\n", r.Method, path)
-	arc := strings.TrimPrefix(path, "/")
+	arc := strings.Trim(path, "/")
 
 	if arc == "" {
 		arc = "intro"
