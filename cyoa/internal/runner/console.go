@@ -1,0 +1,84 @@
+package runner
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"strconv"
+	"text/template"
+
+	"github.com/Pascal-Adrian/gophercises/cyoa/internal/story"
+)
+
+type ConsoleRunner struct {
+	Story    *story.Story
+	Template *template.Template
+	Writer   io.Writer
+	Reader   io.Reader
+}
+
+func (rn ConsoleRunner) render(name string, data any) error {
+	buf := &bytes.Buffer{}
+
+	if err := rn.Template.ExecuteTemplate(buf, name, data); err != nil {
+		return err
+	}
+
+	buf.WriteTo(rn.Writer)
+
+	return nil
+}
+
+func (rn ConsoleRunner) scanNumber(max int) (int, error) {
+	fmt.Fprint(rn.Writer, "\nEnter option number: ")
+	var input string
+
+	for {
+		if _, err := fmt.Fscanln(rn.Reader, &input); err != nil {
+			return -1, err
+		}
+
+		number, err := strconv.Atoi(input)
+
+		if err != nil || number < 0 || number >= max {
+			fmt.Fprintf(rn.Writer, "Not a valid option, please try again: ")
+			continue
+		} else {
+			return number, nil
+		}
+	}
+}
+
+func (rn ConsoleRunner) Run() error {
+	currentArc := "intro"
+
+	for {
+		arc, err := rn.Story.GetArc(currentArc)
+
+		if err != nil {
+			return err
+		}
+
+		err = rn.render("arc.tmpl", arc)
+
+		if err != nil {
+			return err
+		}
+
+		if len(arc.Options) == 0 {
+			break
+		}
+
+		number, err := rn.scanNumber(len(arc.Options))
+
+		if err != nil {
+			return err
+		}
+
+		option := arc.Options[number]
+
+		currentArc = option.Arc
+	}
+
+	return nil
+}

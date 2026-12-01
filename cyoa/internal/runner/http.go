@@ -10,12 +10,8 @@ import (
 	"github.com/Pascal-Adrian/gophercises/cyoa/internal/story"
 )
 
-type Runner struct {
-	Story *story.Story
-}
-
 type HTTPRunner struct {
-	Runner
+	Story    *story.Story
 	Template *template.Template
 }
 
@@ -28,6 +24,7 @@ func (rn HTTPRunner) render(w http.ResponseWriter, name string, data any) {
 	buf := &bytes.Buffer{}
 
 	if err := rn.Template.ExecuteTemplate(buf, name, data); err != nil {
+		fmt.Println(err)
 		rn.renderError(w, "Something Went Wrong", http.StatusInternalServerError)
 		return
 	}
