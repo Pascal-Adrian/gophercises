@@ -15,6 +15,7 @@ type ConsoleRunner struct {
 	Template *template.Template
 	Writer   io.Writer
 	Reader   io.Reader
+	Start    string
 }
 
 func (rn ConsoleRunner) render(name string, data any) error {
@@ -50,7 +51,7 @@ func (rn ConsoleRunner) scanNumber(max int) (int, error) {
 }
 
 func (rn ConsoleRunner) Run() error {
-	currentArc := "intro"
+	currentArc := rn.Start
 
 	for {
 		arc, err := rn.Story.GetArc(currentArc)

@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"errors"
 	"flag"
 	"fmt"
 	html "html/template"
@@ -28,7 +29,7 @@ var tmpl = text.Must(text.ParseFS(
 	"internal/templates/arc.tmpl",
 ))
 
-var ValidModes = []string{"web", "console"}
+var validModes = []string{"web", "console"}
 
 func run() (int, error) {
 	pathname := flag.String("filepath", "gopher.json", "filepath to the JSON file with the story")
@@ -48,18 +49,36 @@ func run() (int, error) {
 		return 2, err
 	}
 
-	if slices.Index(ValidModes, *mode) == -1 {
-		fmt.Println("Not a valid mode, running in default (web) mode")
+	start, err := s.GetStart()
+
+	if err != nil {
+		return 2, err
+	}
+
+	if slices.Index(validModes, *mode) == -1 {
+		return 2, errors.New("invalid mode")
 	}
 
 	if *mode == "console" {
-		cr := runner.ConsoleRunner{Story: s, Template: tmpl, Writer: os.Stdout, Reader: os.Stdin}
+		cr := runner.ConsoleRunner{
+			Story:    s,
+			Template: tmpl,
+			Writer:   os.Stdout,
+			Reader:   os.Stdin,
+			Start:    start,
+		}
 
 		err = cr.Run()
 	} else {
 		mux := http.NewServeMux()
 
-		wr := runner.HTTPRunner{Story: s, Template: gohtml}
+		wr := runner.HTTPRunner{
+			Story:             s,
+			Template:          gohtml,
+			ArcTemplateName:   "index.gohtml",
+			ErrorTemplateName: "error.gohtml",
+			Start:             start,
+		}
 
 		mux.Handle("/", wr)
 

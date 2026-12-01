@@ -11,8 +11,11 @@ import (
 )
 
 type HTTPRunner struct {
-	Story    story.Story
-	Template *template.Template
+	Story             story.Story
+	Template          *template.Template
+	ArcTemplateName   string
+	ErrorTemplateName string
+	Start             string
 }
 
 type HTTPError struct {
@@ -36,7 +39,7 @@ func (rn HTTPRunner) render(w http.ResponseWriter, name string, data any) {
 func (rn HTTPRunner) renderError(w http.ResponseWriter, message string, status int) {
 	buf := &bytes.Buffer{}
 
-	if err := rn.Template.ExecuteTemplate(buf, "error.gohtml", HTTPError{Status: status, Msg: message}); err != nil {
+	if err := rn.Template.ExecuteTemplate(buf, rn.ErrorTemplateName, HTTPError{Status: status, Msg: message}); err != nil {
 		fmt.Println(err)
 		http.Error(w, "Something Went Terribly Wrong", status)
 		return
@@ -53,7 +56,7 @@ func (rn HTTPRunner) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	arc := strings.Trim(path, "/")
 
 	if arc == "" {
-		arc = "intro"
+		arc = rn.Start
 	}
 
 	arcObj, err := rn.Story.GetArc(arc)
@@ -64,5 +67,5 @@ func (rn HTTPRunner) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rn.render(w, "index.gohtml", arcObj)
+	rn.render(w, rn.ArcTemplateName, arcObj)
 }

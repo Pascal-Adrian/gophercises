@@ -15,7 +15,8 @@
                 "text": "Gee, those bandits sound pretty real to me. Let's play it safe and try our luck in Denver.",
                 "arc": "denver"
             }
-        ]
+        ],
+        "start": true
     },
     "new-york": {
         "title": "Visiting New York",
