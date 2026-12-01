@@ -11,7 +11,7 @@ import (
 )
 
 type ConsoleRunner struct {
-	Story    *story.Story
+	Story    story.Story
 	Template *template.Template
 	Writer   io.Writer
 	Reader   io.Reader

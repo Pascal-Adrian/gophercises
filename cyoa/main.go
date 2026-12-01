@@ -43,6 +43,13 @@ func main() {
 		os.Exit(2)
 	}
 
+	err = s.Validate()
+
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+
 	if slices.Index(ValidModes, *mode) == -1 {
 		fmt.Println("Not a valid mode, running in default (web) mode")
 	}

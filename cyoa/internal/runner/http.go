@@ -11,7 +11,7 @@ import (
 )
 
 type HTTPRunner struct {
-	Story    *story.Story
+	Story    story.Story
 	Template *template.Template
 }
 
