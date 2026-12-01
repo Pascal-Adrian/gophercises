@@ -30,7 +30,7 @@ var tmpl = text.Must(text.ParseFS(
 
 var ValidModes = []string{"web", "console"}
 
-func main() {
+func run() (int, error) {
 	pathname := flag.String("filepath", "gopher.json", "filepath to the JSON file with the story")
 	mode := flag.String("mode", "web", "the mode of running the app web/console")
 
@@ -39,15 +39,13 @@ func main() {
 	s, err := story.CreateFromJSON(*pathname)
 
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(2)
+		return 2, err
 	}
 
 	err = s.Validate()
 
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(2)
+		return 2, err
 	}
 
 	if slices.Index(ValidModes, *mode) == -1 {
@@ -70,7 +68,18 @@ func main() {
 	}
 
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		return 1, err
 	}
+
+	return 0, nil
+}
+
+func main() {
+	code, err := run()
+
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+	}
+
+	os.Exit(code)
 }
