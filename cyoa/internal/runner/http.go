@@ -47,7 +47,9 @@ func (rn HTTPRunner) renderError(w http.ResponseWriter, message string, status i
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
-	buf.WriteTo(w)
+	if _, err := buf.WriteTo(w); err != nil {
+		fmt.Println(err)
+	}
 }
 
 func (rn HTTPRunner) ServeHTTP(w http.ResponseWriter, r *http.Request) {

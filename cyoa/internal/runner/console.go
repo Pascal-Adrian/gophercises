@@ -1,10 +1,12 @@
 package runner
 
 import (
+	"bufio"
 	"bytes"
 	"fmt"
 	"io"
 	"strconv"
+	"strings"
 	"text/template"
 
 	"github.com/Pascal-Adrian/gophercises/cyoa/internal/story"
@@ -14,7 +16,7 @@ type ConsoleRunner struct {
 	Story    story.Story
 	Template *template.Template
 	Writer   io.Writer
-	Reader   io.Reader
+	Reader   *bufio.Reader
 	Start    string
 }
 
@@ -25,28 +27,31 @@ func (rn ConsoleRunner) render(name string, data any) error {
 		return err
 	}
 
-	buf.WriteTo(rn.Writer)
+	if _, err := buf.WriteTo(rn.Writer); err != nil {
+		return err
+	}
 
 	return nil
 }
 
-func (rn ConsoleRunner) scanNumber(max int) (int, error) {
-	fmt.Fprint(rn.Writer, "\nEnter option number: ")
-	var input string
-
+func (rn ConsoleRunner) scanNumber(maxVal int) (int, error) {
 	for {
-		if _, err := fmt.Fscanln(rn.Reader, &input); err != nil {
+		input, err := rn.Reader.ReadString('\n')
+
+		if err != nil {
 			return -1, err
 		}
 
+		input = strings.TrimSpace(input)
+
 		number, err := strconv.Atoi(input)
 
-		if err != nil || number < 0 || number >= max {
+		if err != nil || number < 0 || number >= maxVal {
 			fmt.Fprintf(rn.Writer, "Not a valid option, please try again: ")
 			continue
-		} else {
-			return number, nil
 		}
+
+		return number, nil
 	}
 }
 
@@ -70,6 +75,7 @@ func (rn ConsoleRunner) Run() error {
 			break
 		}
 
+		fmt.Fprint(rn.Writer, "\nEnter option number: ")
 		number, err := rn.scanNumber(len(arc.Options))
 
 		if err != nil {

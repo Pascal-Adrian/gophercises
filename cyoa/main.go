@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"embed"
 	"errors"
 	"flag"
@@ -37,6 +38,10 @@ func run() (int, error) {
 
 	flag.Parse()
 
+	if slices.Index(validModes, *mode) == -1 {
+		return 2, errors.New("invalid mode")
+	}
+
 	s, err := story.CreateFromJSON(*pathname)
 
 	if err != nil {
@@ -55,20 +60,17 @@ func run() (int, error) {
 		return 2, err
 	}
 
-	if slices.Index(validModes, *mode) == -1 {
-		return 2, errors.New("invalid mode")
-	}
-
 	if *mode == "console" {
 		cr := runner.ConsoleRunner{
 			Story:    s,
 			Template: tmpl,
 			Writer:   os.Stdout,
-			Reader:   os.Stdin,
+			Reader:   bufio.NewReader(os.Stdin),
 			Start:    start,
 		}
 
 		err = cr.Run()
+
 	} else {
 		mux := http.NewServeMux()
 
