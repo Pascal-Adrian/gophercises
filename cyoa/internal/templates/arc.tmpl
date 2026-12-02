@@ -1,0 +1,9 @@
+{{.Title}}
+
+{{range .Story}}
+    {{ . }}
+{{end}}
+
+{{range $i, $option := .Options}}
+    {{$i}}. {{ $option.Text }}
+{{end}}
